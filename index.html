@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Conditional Greetings</title>
+
+  <style>
+    /* Minimal design with mood-based backgrounds */
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      transition: background 0.5s ease;
+    }
+
+    /* Mood-based backgrounds */
+    body.happy     { background: linear-gradient(135deg, #FFF9C4, #FFE082); }
+    body.excited   { background: linear-gradient(135deg, #FFD54F, #FFA726); }
+    body.neutral   { background: linear-gradient(135deg, #E0E0E0, #BDBDBD); }
+    body.tired     { background: linear-gradient(135deg, #B0BEC5, #78909C); }
+    body.stressed  { background: linear-gradient(135deg, #FFCCBC, #FF8A65); }
+    body.sad       { background: linear-gradient(135deg, #90CAF9, #64B5F6); }
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      max-width: 400px;
+      width: 100%;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      margin: 0 0 20px 0;
+      font-size: 1.5rem;
+      font-weight: 300;
+      text-align: center;
+      color: #333;
+    }
+
+    .row {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, select {
+      padding: 12px;
+      border-radius: 10px;
+      border: 2px solid #e0e0e0;
+      font-size: 0.95rem;
+      background: white;
+      transition: border 0.3s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #999;
+    }
+
+    button {
+      padding: 14px;
+      border-radius: 10px;
+      border: none;
+      background: #333;
+      color: white;
+      font-weight: 500;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #555;
+    }
+
+    .message {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.03);
+      text-align: center;
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    .primary {
+      font-weight: 400;
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      color: #333;
+    }
+
+    .secondary {
+      font-size: 0.85rem;
+      color: #666;
+      font-weight: 300;
+    }
+
+    .emoji {
+      font-size: 2.5rem;
+      display: block;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <h1>Conditional Greetings</h1>
+
+    <div class="row">
+      <div class="field">
+        <label for="name">Your Name</label>
+        <input id="name" type="text" placeholder="e.g., Alex">
+      </div>
+
+      <div class="field">
+        <label for="mood">Your Mood</label>
+        <select id="mood">
+          <option value="happy">Happy</option>
+          <option value="excited">Excited</option>
+          <option value="neutral" selected>Neutral</option>
+          <option value="tired">Tired</option>
+          <option value="stressed">Stressed</option>
+          <option value="sad">Sad</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="greetBtn">Greet Me</button>
+
+    <div class="message" id="messageBox">
+      <div class="primary">
+        <span class="emoji" id="emoji">🙂</span>
+        <span id="primaryText"></span>
+      </div>
+      <div class="secondary" id="secondaryText"></div>
+    </div>
+  </main>
+
+  <script>
+    const nameInput = document.getElementById("name");
+    const moodSelect = document.getElementById("mood");
+    const greetBtn = document.getElementById("greetBtn");
+    const messageBox = document.getElementById("messageBox");
+    const primaryText = document.getElementById("primaryText");
+    const secondaryText = document.getElementById("secondaryText");
+    const emojiSpan = document.getElementById("emoji");
+
+    // Decide which part of the day it is
+    function getTimeOfDay() {
+      const hour = new Date().getHours();
+      if (hour < 12)  return "morning";
+      if (hour < 17)  return "afternoon";
+      if (hour < 21)  return "evening";
+      return "night";
+    }
+
+    // Change the body background based on mood
+    function updateBackground(mood) {
+      document.body.className = mood;
+    }
+
+    // Choose an emoji based on mood
+    function getEmoji(mood) {
+      if (mood === "happy")   return "😄";
+      if (mood === "excited") return "🤩";
+      if (mood === "tired")   return "🥱";
+      if (mood === "stressed")return "😵‍💫";
+      if (mood === "sad")     return "😔";
+      return "🙂"; // neutral / default
+    }
+
+    // Choose a small extra message based on mood
+    function getMoodMessage(mood) {
+      if (mood === "happy")   return "Love that you’re feeling good today.";
+      if (mood === "excited") return "That excitement is awesome!";
+      if (mood === "tired")   return "Maybe a short break will help.";
+      if (mood === "stressed")return "Take a deep breath. You’ve got this.";
+      if (mood === "sad")     return "Thanks for sharing. Be kind to yourself.";
+      return "Let’s make the most of this day.";
+    }
+
+    function greet() {
+      const name = nameInput.value.trim() || "Friend";
+      const mood = moodSelect.value;
+      const time = getTimeOfDay();
+      
+      updateBackground(mood); // Change background based on mood
+
+      const greeting = "Hello, " + name + "!";
+      const moodMessage = getMoodMessage(mood);
+
+      emojiSpan.textContent = getEmoji(mood);
+      primaryText.textContent = greeting;
+      secondaryText.textContent = moodMessage;
+
+      messageBox.classList.add("show");
+    }
+
+    greetBtn.addEventListener("click", greet);
+    
+    // Update background on mood change
+    moodSelect.addEventListener("change", function() {
+      updateBackground(moodSelect.value);
+    });
+    
+    // Set initial background
+    updateBackground(moodSelect.value);
+  </script>
+</body>
+</html>
